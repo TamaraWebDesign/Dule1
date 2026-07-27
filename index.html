@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;0,800;1,500&display=swap" rel="stylesheet">
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:#fbf4d6;color:#1a1608;font-family:'Barlow',sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:#e11414;text-decoration:none}
+  a:hover{color:#b00d0d}
+  ::selection{background:#e11414;color:#fff}
+  @keyframes floatUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+</style>
+</helmet>
+
+<div style="min-height:100vh">
+
+<!-- ============ HEADER ============ -->
+<header style="position:sticky;top:0;z-index:100;background:rgba(12,12,12,0.94);backdrop-filter:blur(12px);border-bottom:2px solid #e11414">
+  <div style="max-width:1240px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:18px">
+    <a href="#top" style="display:flex;align-items:center;gap:12px">
+      <span style="display:block;background:#fff;border-radius:12px;padding:5px 9px;line-height:0;box-shadow:0 4px 14px rgba(225,20,20,0.25)">
+        <img src="images/logo.jpg" alt="Auto škola Dule" style="height:46px;display:block;border-radius:6px" />
+      </span>
+    </a>
+    <nav style="display:flex;gap:2px;margin-left:auto;flex-wrap:wrap;align-items:center">
+      <a href="#kategorije" style="color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.categories }}</a>
+      <a href="#obuka" style="color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.training }}</a>
+      <div style="position:relative" onMouseEnter="{{ openPrice }}" onMouseLeave="{{ closePrice }}">
+        <a href="#cenovnik" style="display:inline-flex;align-items:center;gap:5px;color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.prices }} <span style="font-size:10px;color:#ffcc00">▼</span></a>
+        <sc-if value="{{ priceOpen }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:100%;left:0;margin-top:4px;background:#141414;border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:8px;min-width:230px;box-shadow:0 16px 40px rgba(0,0,0,0.5)">
+            <sc-for list="{{ prices }}" as="p" hint-placeholder-count="5">
+              <a href="#cenovnik" style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 12px;border-radius:8px;color:#fff" style-hover="background:rgba(225,20,20,0.18)">
+                <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:15px;color:#ffcc00">{{ p.code }} · {{ p.name }}</span>
+                <span style="font-weight:700;font-size:14px;white-space:nowrap">{{ p.price }} RSD</span>
+              </a>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+      <a href="#akcije" style="color:#ffcc00;font-weight:700;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(225,20,20,0.2)">{{ nav.promos }}</a>
+      <a href="#vozila" style="color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.fleet }}</a>
+      <a href="#tim" style="color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.team }}</a>
+      <a href="#kontakt" style="color:#e8e8e8;font-weight:600;font-size:14px;padding:8px 11px;border-radius:8px" style-hover="color:#fff;background:rgba(255,255,255,0.08)">{{ nav.contact }}</a>
+    </nav>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div style="display:flex;flex-shrink:0;white-space:nowrap;background:#1a1a1a;border:1px solid rgba(255,255,255,0.14);border-radius:8px;overflow:hidden">
+        <button onClick="{{ setSr }}" style="{{ srBtnStyle }}">SR</button>
+        <button onClick="{{ setRu }}" style="{{ ruBtnStyle }}">RU</button>
+        <button onClick="{{ setEn }}" style="{{ enBtnStyle }}">EN</button>
+      </div>
+      <a href="#prijava" style="background:#e11414;color:#fff;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;padding:11px 18px;border-radius:8px;box-shadow:0 6px 18px rgba(225,20,20,0.4)" style-hover="background:#ff2a2a">{{ cta.enroll }}</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO (BLACK, image right) ============ -->
+<section id="top" style="position:relative;background:#0c0c0c;color:#fff;overflow:hidden;border-bottom:4px solid #ffcc00">
+  <div style="position:absolute;top:-120px;left:-80px;width:520px;height:520px;background:radial-gradient(circle,rgba(225,20,20,0.4),transparent 70%);pointer-events:none"></div>
+  <div style="position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:72px 24px;display:grid;grid-template-columns:1fr 1.2fr;gap:38px;align-items:center">
+    <div style="animation:floatUp .7s ease both">
+      <div style="display:inline-flex;align-items:center;gap:10px;background:rgba(225,20,20,0.16);border:1px solid rgba(225,20,20,0.45);color:#ff6a6a;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;padding:8px 14px;border-radius:100px;margin-bottom:24px">
+        <span style="width:8px;height:8px;border-radius:50%;background:#e11414;display:inline-block"></span>{{ hero.eyebrow }}
+      </div>
+      <h1 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(42px,5.4vw,80px);line-height:.98;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:22px">
+        {{ hero.title1 }} <span style="color:#e11414">{{ hero.title2 }}</span>
+      </h1>
+      <p style="font-size:clamp(16px,1.8vw,20px);line-height:1.5;color:#cfcfcf;max-width:520px;margin-bottom:34px">{{ hero.sub }}</p>
+      <div style="display:flex;gap:14px;flex-wrap:wrap">
+        <a href="#prijava" style="background:#e11414;color:#fff;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.04em;padding:16px 28px;border-radius:10px;box-shadow:0 10px 30px rgba(225,20,20,0.45)" style-hover="background:#ff2a2a;transform:translateY(-2px)">{{ hero.cta1 }}</a>
+        <a href="#cenovnik" style="background:transparent;color:#fff;font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.04em;padding:16px 28px;border-radius:10px;border:2px solid rgba(255,255,255,0.28)" style-hover="border-color:#ffcc00;color:#ffcc00">{{ hero.cta2 }}</a>
+      </div>
+    </div>
+    <div style="position:relative;height:520px">
+      <div style="position:absolute;top:0;right:0;bottom:0;left:0;border-radius:20px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);box-shadow:0 24px 60px rgba(0,0,0,0.5)">
+        <img src="images/hero-img.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />
+      </div>
+      <div style="position:absolute;bottom:-14px;right:-14px;background:#ffcc00;color:#0c0c0c;font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.04em;padding:12px 18px;border-radius:12px;box-shadow:0 10px 24px rgba(0,0,0,0.4)">A · B · C · BE · CE</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ STATS MARQUEE ============ -->
+<div style="background:#e11414;overflow:hidden;white-space:nowrap;border-bottom:4px solid #ffcc00">
+  <div style="display:inline-flex;animation:marquee 26s linear infinite">
+    <div style="display:inline-flex">
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.a }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.b }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.c }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.d }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+    </div>
+    <div style="display:inline-flex">
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.a }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.b }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.c }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px;text-transform:uppercase;letter-spacing:.08em;color:#fff;padding:14px 26px">{{ marquee.d }}</span>
+      <span style="color:#ffcc00;padding:14px 0;font-size:19px">✦</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ STATS ============ -->
+<section style="max-width:1240px;margin:0 auto;padding:60px 24px 24px">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px">
+    <div style="text-align:center;padding:20px 12px">
+      <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(38px,5vw,60px);color:#e11414;line-height:1">15+</div>
+      <div style="color:#6b6552;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-top:8px">{{ stats.years }}</div>
+    </div>
+    <div style="text-align:center;padding:20px 12px">
+      <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(38px,5vw,60px);color:#e11414;line-height:1">5000+</div>
+      <div style="color:#6b6552;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-top:8px">{{ stats.students }}</div>
+    </div>
+    <div style="text-align:center;padding:20px 12px">
+      <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(38px,5vw,60px);color:#e11414;line-height:1">5</div>
+      <div style="color:#6b6552;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-top:8px">{{ stats.cats }}</div>
+    </div>
+    <div style="text-align:center;padding:20px 12px">
+      <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(38px,5vw,60px);color:#e11414;line-height:1">94%</div>
+      <div style="color:#6b6552;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:13px;margin-top:8px">{{ stats.pass }}</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ KATEGORIJE ============ -->
+<section id="kategorije" style="max-width:1240px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:40px">
+    <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.catsKicker }}</div>
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.catsTitle }}</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px">
+    <sc-for list="{{ categories }}" as="c" hint-placeholder-count="5">
+      <div style="position:relative;background:#0c0c0c;border:1px solid rgba(0,0,0,0.5);border-radius:16px;padding:26px 22px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.15)" style-hover="border-color:#e11414;transform:translateY(-4px)">
+        <div style="position:absolute;top:-10px;right:-6px;font-family:'Oswald',sans-serif;font-weight:700;font-size:96px;color:rgba(255,255,255,0.05);line-height:1">{{ c.code }}</div>
+        <div style="position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:56px;height:56px;padding:0 14px;background:#0c0c0c;border:2px solid #e11414;border-radius:12px;font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;color:#fff;margin-bottom:18px">{{ c.code }}</div>
+        <h3 style="font-family:'Oswald',sans-serif;font-weight:600;font-size:21px;text-transform:uppercase;margin-bottom:8px;color:#e11414">{{ c.title }}</h3>
+        <p style="color:#fff;font-size:15px;line-height:1.5">{{ c.desc }}</p>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ OBUKA / STEPS ============ -->
+<section id="obuka" style="background:#f6edc4;border-top:1px solid rgba(0,0,0,0.06);border-bottom:1px solid rgba(0,0,0,0.06)">
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px">
+    <div style="margin-bottom:44px">
+      <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.stepsKicker }}</div>
+      <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.stepsTitle }}</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px">
+      <sc-for list="{{ steps }}" as="s" hint-placeholder-count="5">
+        <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:14px;padding:24px 20px;border-top:3px solid #e11414;box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+          <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:16px;color:#0c0c0c;background:#ffcc00;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:16px">{{ s.n }}</div>
+          <h3 style="font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;margin-bottom:8px;color:#1a1608">{{ s.title }}</h3>
+          <p style="color:#6b6552;font-size:14px;line-height:1.5">{{ s.desc }}</p>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CENOVNIK ============ -->
+<section id="cenovnik" style="max-width:1240px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:14px">
+    <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.priceKicker }}</div>
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.priceTitle }}</h2>
+  </div>
+  <p style="color:#6b6552;font-size:15px;margin-bottom:34px;max-width:620px">{{ sec.priceNote }}</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px">
+    <sc-for list="{{ prices }}" as="p" hint-placeholder-count="5">
+      <div style="position:relative;background:{{ p.bg }};border:2px solid {{ p.border }};border-radius:16px;padding:28px 22px;display:flex;flex-direction:column;box-shadow:0 6px 20px rgba(0,0,0,0.06)">
+        <sc-if value="{{ p.popular }}" hint-placeholder-val="{{ false }}">
+          <div style="position:absolute;top:16px;right:16px;background:#ffcc00;color:#0c0c0c;font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:100px">{{ sec.popular }}</div>
+        </sc-if>
+        <div style="font-family:'Oswald',sans-serif;font-weight:700;font-size:30px;color:{{ p.codeColor }}">{{ p.code }}</div>
+        <div style="color:{{ p.nameColor }};font-size:14px;font-weight:600;margin-bottom:22px">{{ p.name }}</div>
+        <div style="margin-top:auto">
+          <span style="font-family:'Oswald',sans-serif;font-weight:700;font-size:38px;color:{{ p.priceColor }}">{{ p.price }}</span>
+          <span style="color:{{ p.rsdColor }};font-weight:600;font-size:15px;margin-left:6px">RSD</span>
+        </div>
+        <a href="#prijava" style="margin-top:20px;text-align:center;background:{{ p.btnBg }};color:{{ p.btnColor }};font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;padding:12px;border-radius:10px" style-hover="filter:brightness(1.1)">{{ cta.enroll }}</a>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ AKCIJE I POPUSTI ============ -->
+<section id="akcije" style="background:#0c0c0c;color:#fff;border-top:4px solid #ffcc00;border-bottom:4px solid #ffcc00">
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px">
+    <div style="margin-bottom:40px">
+      <div style="color:#ffcc00;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.promoKicker }}</div>
+      <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02">{{ sec.promoTitle }}</h2>
+      <p style="color:#cfcfcf;font-size:16px;max-width:640px;margin-top:14px">{{ sec.promoNote }}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px">
+      <sc-for list="{{ promos }}" as="pr" hint-placeholder-count="2">
+        <div style="position:relative;background:linear-gradient(150deg,#e11414,#7c0b0b);border-radius:18px;padding:34px 30px;overflow:hidden">
+          <div style="position:absolute;top:-30px;right:-20px;font-family:'Oswald',sans-serif;font-weight:700;font-size:150px;color:rgba(255,255,255,0.1);line-height:1">{{ pr.badge }}</div>
+          <div style="position:relative">
+            <div style="display:inline-block;background:#ffcc00;color:#0c0c0c;font-family:'Oswald',sans-serif;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.06em;padding:6px 14px;border-radius:100px;margin-bottom:18px">{{ pr.tag }}</div>
+            <h3 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:28px;text-transform:uppercase;margin-bottom:10px;line-height:1.05">{{ pr.title }}</h3>
+            <p style="color:#ffe0e0;font-size:16px;line-height:1.55;margin-bottom:22px">{{ pr.desc }}</p>
+            <a href="#prijava" style="display:inline-block;background:#0c0c0c;color:#fff;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em;padding:13px 22px;border-radius:10px" style-hover="background:#fff;color:#0c0c0c">{{ cta.enroll }}</a>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VOZILA ============ -->
+<section id="vozila" style="max-width:1240px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:40px">
+    <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.fleetKicker }}</div>
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.fleetTitle }}</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px">
+    <sc-for list="{{ fleet }}" as="v" hint-placeholder-count="4">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+        <div style="height:180px;position:relative">
+          <img src="{{ v.img }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />
+        </div>
+        <div style="padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+          <div>
+            <h3 style="font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;color:#1a1608">{{ v.name }}</h3>
+            <p style="color:#6b6552;font-size:14px">{{ v.desc }}</p>
+          </div>
+          <span style="flex-shrink:0;background:#e11414;color:#fff;font-family:'Oswald',sans-serif;font-weight:700;font-size:15px;padding:6px 12px;border-radius:8px">{{ v.cat }}</span>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ GALERIJA ============ -->
+<section id="galerija" style="background:#f6edc4;border-top:1px solid rgba(0,0,0,0.06);border-bottom:1px solid rgba(0,0,0,0.06)">
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px">
+    <div style="margin-bottom:40px">
+      <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.galleryKicker }}</div>
+      <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.galleryTitle }}</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:180px;gap:14px">
+      <div style="grid-column:span 2;grid-row:span 2;position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-1.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-2.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-3.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="grid-column:span 2;position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-4.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-5.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-6.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+      <div style="grid-column:span 2;position:relative;border-radius:16px;overflow:hidden"><img src="images/gal-7.png" alt="" style="width:100%;height:100%;object-fit:cover;display:block" /></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NAŠ TIM ============ -->
+<section id="tim" style="max-width:1240px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:40px">
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(44px,6vw,74px);text-transform:uppercase;line-height:1;color:#1a1608">{{ sec.teamTitle }}</h2>
+    <p style="color:#6b6552;font-size:17px;max-width:660px;margin-top:16px">{{ sec.teamNote }}</p>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px">
+    <sc-for list="{{ team }}" as="m" hint-placeholder-count="8">
+      <button onClick="{{ m.open }}" style="display:block;padding:0;border:1px solid rgba(0,0,0,0.08);background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,0.05);cursor:pointer;position:relative" style-hover="border-color:#e11414;transform:translateY(-3px)">
+        <div style="height:340px;position:relative">
+          <img src="{{ m.img }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />
+        </div>
+        <div style="padding:16px 14px 14px;text-align:center">
+          <div style="font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;color:#1a1608">{{ m.name }}</div>
+          <div style="display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:6px">
+            <span style="color:#e11414;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em">{{ sec.teamMore }}</span>
+            <span style="color:#ffcc00;font-size:14px">→</span>
+          </div>
+        </div>
+      </button>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ TEAM BIO MODAL ============ -->
+<sc-if value="{{ bioOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ closeBio }}" style="position:fixed;inset:0;z-index:1000;background:rgba(8,8,8,0.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:24px">
+    <div onClick="{{ stop }}" style="background:#fff;border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 30px 80px rgba(0,0,0,0.5);position:relative">
+      <button onClick="{{ closeBio }}" aria-label="Zatvori" style="position:absolute;top:16px;right:16px;z-index:2;width:40px;height:40px;border-radius:50%;border:none;background:rgba(12,12,12,0.6);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#e11414">×</button>
+      <div style="display:grid;grid-template-columns:220px 1fr;gap:0">
+        <div style="position:relative;background:#0c0c0c;min-height:260px">
+          <img src="{{ activeBio.img }}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" />
+        </div>
+        <div style="padding:30px 28px">
+          <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:13px;margin-bottom:8px">{{ activeBio.role }}</div>
+          <h3 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:32px;text-transform:uppercase;color:#1a1608;line-height:1;margin-bottom:14px">{{ activeBio.name }}</h3>
+          <p style="color:#3a3320;font-size:15px;line-height:1.65;margin-bottom:16px">{{ activeBio.bio }}</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <sc-for list="{{ activeBio.tags }}" as="tg" hint-placeholder-count="3">
+              <span style="background:#f6edc4;color:#1a1608;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:6px 12px;border-radius:100px">{{ tg }}</span>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<!-- ============ UTISCI ============ -->
+<section id="utisci" style="background:#f6edc4;border-top:1px solid rgba(0,0,0,0.06);border-bottom:1px solid rgba(0,0,0,0.06)">
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:28px">
+      <div>
+        <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.reviewKicker }}</div>
+        <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.reviewTitle }}</h2>
+      </div>
+      <div style="display:flex;gap:10px;flex-shrink:0">
+        <button onClick="{{ scrollPrev }}" aria-label="Prethodni" style="width:52px;height:52px;border-radius:50%;border:2px solid #1a1608;background:#fff;color:#1a1608;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#1a1608;color:#fff">‹</button>
+        <button onClick="{{ scrollNext }}" aria-label="Sledeći" style="width:52px;height:52px;border-radius:50%;border:2px solid #e11414;background:#e11414;color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center" style-hover="background:#ff2a2a">›</button>
+      </div>
+    </div>
+    <div id="utisci-track" style="display:flex;gap:18px;overflow-x:auto;scroll-behavior:smooth;padding:4px 4px 16px;scroll-snap-type:x mandatory">
+      <sc-for list="{{ testimonials }}" as="r" hint-placeholder-count="6">
+        <div style="flex:0 0 320px;scroll-snap-align:start;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;padding:28px 24px;box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+          <div style="color:#ffcc00;font-size:16px;letter-spacing:2px;margin-bottom:14px">★★★★★</div>
+          <p style="font-size:16px;line-height:1.6;color:#2a2410;font-style:italic;margin-bottom:20px">“{{ r.text }}”</p>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:44px;height:44px;border-radius:50%;background:#e11414;display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-weight:700;font-size:18px;color:#fff">{{ r.initial }}</div>
+            <div>
+              <div style="font-weight:700;font-size:15px;color:#1a1608">{{ r.name }}</div>
+              <div style="color:#6b6552;font-size:13px">{{ r.cat }}</div>
+            </div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section id="faq" style="max-width:900px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:40px">
+    <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.faqKicker }}</div>
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.faqTitle }}</h2>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <sc-for list="{{ faqs }}" as="f" hint-placeholder-count="5">
+      <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,0.04)">
+        <button onClick="{{ f.toggle }}" style="width:100%;text-align:left;background:transparent;border:none;color:#1a1608;font-family:'Barlow',sans-serif;font-weight:700;font-size:17px;padding:20px 22px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px">
+          <span>{{ f.q }}</span>
+          <span style="color:#e11414;font-size:24px;flex-shrink:0;transform:{{ f.rot }};transition:transform .2s">+</span>
+        </button>
+        <sc-if value="{{ f.open }}" hint-placeholder-val="{{ false }}">
+          <div style="padding:0 22px 22px;color:#6b6552;font-size:15px;line-height:1.6">{{ f.a }}</div>
+        </sc-if>
+      </div>
+    </sc-for>
+  </div>
+</section>
+
+<!-- ============ PRIJAVA (FORM) ============ -->
+<section id="prijava" style="position:relative;overflow:hidden;background:#0c0c0c;color:#fff;border-top:4px solid #ffcc00">
+  <div style="position:absolute;top:-100px;right:-60px;width:440px;height:440px;background:radial-gradient(circle,rgba(225,20,20,0.32),transparent 70%);pointer-events:none"></div>
+  <div style="max-width:760px;margin:0 auto;padding:72px 24px;position:relative">
+    <div style="text-align:center;margin-bottom:36px">
+      <div style="color:#ffcc00;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.formKicker }}</div>
+      <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02">{{ sec.formTitle }}</h2>
+      <p style="color:#cfcfcf;font-size:16px;margin-top:14px">{{ sec.formNote }}</p>
+    </div>
+    <sc-if value="{{ submitted }}" hint-placeholder-val="{{ false }}">
+      <div style="background:#161616;border:1px solid rgba(255,204,0,0.4);border-radius:16px;padding:44px 28px;text-align:center">
+        <div style="font-size:44px;margin-bottom:14px">✅</div>
+        <h3 style="font-family:'Oswald',sans-serif;font-weight:600;font-size:24px;text-transform:uppercase;margin-bottom:8px">{{ form.thanksTitle }}</h3>
+        <p style="color:#b5b5b5;font-size:16px">{{ form.thanksMsg }}</p>
+      </div>
+    </sc-if>
+    <sc-if value="{{ notSubmitted }}" hint-placeholder-val="{{ true }}">
+      <form onSubmit="{{ onSubmit }}" style="background:#161616;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:32px 28px;display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div style="grid-column:span 1">
+          <label style="display:block;color:#c8c8c8;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ form.name }}</label>
+          <input required type="text" style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px" style-focus="border-color:#e11414;outline:none" />
+        </div>
+        <div style="grid-column:span 1">
+          <label style="display:block;color:#c8c8c8;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ form.phone }}</label>
+          <input required type="tel" style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px" style-focus="border-color:#e11414;outline:none" />
+        </div>
+        <div style="grid-column:span 1">
+          <label style="display:block;color:#c8c8c8;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ form.email }}</label>
+          <input type="email" style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px" style-focus="border-color:#e11414;outline:none" />
+        </div>
+        <div style="grid-column:span 1">
+          <label style="display:block;color:#c8c8c8;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ form.category }}</label>
+          <select style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px" style-focus="border-color:#e11414;outline:none">
+            <option>A</option><option>B</option><option>C</option><option>BE</option><option>CE</option>
+          </select>
+        </div>
+        <div style="grid-column:span 2">
+          <label style="display:block;color:#c8c8c8;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">{{ form.message }}</label>
+          <textarea rows="3" style="width:100%;background:#0e0e0e;border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:13px 14px;color:#fff;font-family:'Barlow',sans-serif;font-size:15px;resize:vertical"></textarea>
+        </div>
+        <button type="submit" style="grid-column:span 2;background:#e11414;color:#fff;font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:.05em;padding:16px;border:none;border-radius:12px;cursor:pointer;box-shadow:0 10px 30px rgba(225,20,20,0.4)" style-hover="background:#ff2a2a">{{ form.submit }}</button>
+      </form>
+    </sc-if>
+  </div>
+</section>
+
+<!-- ============ KONTAKT ============ -->
+<section id="kontakt" style="max-width:1240px;margin:0 auto;padding:64px 24px">
+  <div style="margin-bottom:40px">
+    <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.contactKicker }}</div>
+    <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.contactTitle }}</h2>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:20px">
+    <!-- KRUŠEVAC -->
+    <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:18px;padding:30px 28px;border-top:4px solid #e11414;box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+      <h3 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;text-transform:uppercase;margin-bottom:6px;color:#1a1608">Kruševac</h3>
+      <p style="color:#2a2410;font-size:17px;font-weight:600;margin-bottom:4px">Slobodana Jovanovića 6</p>
+      <p style="color:#6b6552;font-size:15px;margin-bottom:16px">{{ contact.ksHours }}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="viber://chat?number=%2B38160037037" style="display:inline-flex;align-items:center;gap:8px;background:#7360f2;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px" style-hover="filter:brightness(1.12)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 1C7 1 3 4.7 3 9.3c0 2 .8 3.9 2.2 5.3v3.9l3.4-1.9c1.1.3 2.2.5 3.4.5 5 0 9-3.7 9-8.3S17 1 12 1zm5 11.3c-.2.5-1 1-1.5 1.1-.4.1-.9.1-1.4-.1-.3-.1-.8-.3-1.4-.5-2.4-1-4-3.5-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.7.8-2c.2-.2.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.2-.1.4.1.2.5.9 1.1 1.4.8.7 1.4.9 1.6 1 .2.1.3.1.4-.1l.6-.7c.1-.2.3-.2.4-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
+          Viber
+        </a>
+        <a href="https://wa.me/38160037037" style="display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#0c0c0c;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px" style-hover="filter:brightness(1.08)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.2 14.8l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 0112 4zm4.6 10.4c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 01-1.9-1.2 7.2 7.2 0 01-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.3-.5v-.4l-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,0.1);margin-bottom:16px">
+        <iframe src="https://maps.google.com/maps?q=Slobodana%20Jovanovica%206%20Krusevac&z=15&output=embed" width="100%" height="200" style="border:0;display:block" loading="lazy"></iframe>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="tel:+38160037037" style="display:flex;align-items:center;gap:10px;color:#1a1608" style-hover="color:#e11414">
+          <span style="width:36px;height:36px;border-radius:9px;background:#f6edc4;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="#e11414"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg></span>
+          <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px">060 037 037</span>
+        </a>
+        <a href="mailto:autoskoladule@gmail.com" style="display:flex;align-items:center;gap:10px;color:#1a1608" style-hover="color:#e11414">
+          <span style="width:36px;height:36px;border-radius:9px;background:#f6edc4;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="#e11414"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm8 7L4 6.2V7l8 5 8-5v-.8L12 11z"/></svg></span>
+          <span style="font-weight:700;font-size:15px">autoskoladule@gmail.com</span>
+        </a>
+      </div>
+    </div>
+    <!-- VARVARIN -->
+    <div style="background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:18px;padding:30px 28px;border-top:4px solid #ffcc00;box-shadow:0 6px 20px rgba(0,0,0,0.05)">
+      <h3 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;text-transform:uppercase;margin-bottom:6px;color:#1a1608">Varvarin</h3>
+      <p style="color:#2a2410;font-size:17px;font-weight:600;margin-bottom:4px">Slobode 94</p>
+      <p style="color:#6b6552;font-size:15px;margin-bottom:16px">{{ contact.vaHours }}</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+        <a href="viber://chat?number=%2B38160037037" style="display:inline-flex;align-items:center;gap:8px;background:#7360f2;color:#fff;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px" style-hover="filter:brightness(1.12)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 1C7 1 3 4.7 3 9.3c0 2 .8 3.9 2.2 5.3v3.9l3.4-1.9c1.1.3 2.2.5 3.4.5 5 0 9-3.7 9-8.3S17 1 12 1zm5 11.3c-.2.5-1 1-1.5 1.1-.4.1-.9.1-1.4-.1-.3-.1-.8-.3-1.4-.5-2.4-1-4-3.5-4.1-3.6-.1-.2-1-1.3-1-2.5s.6-1.7.8-2c.2-.2.5-.3.6-.3h.5c.1 0 .3 0 .5.4l.7 1.6c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.2-.1.4.1.2.5.9 1.1 1.4.8.7 1.4.9 1.6 1 .2.1.3.1.4-.1l.6-.7c.1-.2.3-.2.4-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>
+          Viber
+        </a>
+        <a href="https://wa.me/38160037037" style="display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#0c0c0c;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px" style-hover="filter:brightness(1.08)">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="#0c0c0c"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.7 4.8-1.3A10 10 0 1012 2zm0 2a8 8 0 11-4.2 14.8l-.3-.2-2.8.7.8-2.7-.2-.3A8 8 0 0112 4zm4.6 10.4c-.2-.1-1.4-.7-1.6-.8-.2-.1-.4-.1-.5.1l-.7.9c-.1.2-.3.2-.5.1a6.5 6.5 0 01-1.9-1.2 7.2 7.2 0 01-1.3-1.7c-.1-.2 0-.4.1-.5l.4-.4.3-.5v-.4l-.8-1.9c-.2-.5-.4-.4-.5-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5.5.2 1 .4 1.3.5.5.2 1 .1 1.4.1.4-.1 1.4-.6 1.6-1.1.2-.5.2-1 .1-1.1z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,0.1);margin-bottom:16px">
+        <iframe src="https://maps.google.com/maps?q=Slobode%2094%20Varvarin&z=15&output=embed" width="100%" height="200" style="border:0;display:block" loading="lazy"></iframe>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="tel:+38160037037" style="display:flex;align-items:center;gap:10px;color:#1a1608" style-hover="color:#e11414">
+          <span style="width:36px;height:36px;border-radius:9px;background:#f6edc4;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="#e11414"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.3 1l-2.2 2.2z"/></svg></span>
+          <span style="font-family:'Oswald',sans-serif;font-weight:600;font-size:19px">060 037 037</span>
+        </a>
+        <a href="mailto:autoskoladule@gmail.com" style="display:flex;align-items:center;gap:10px;color:#1a1608" style-hover="color:#e11414">
+          <span style="width:36px;height:36px;border-radius:9px;background:#f6edc4;display:flex;align-items:center;justify-content:center;flex-shrink:0"><svg width="18" height="18" viewBox="0 0 24 24" fill="#e11414"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm8 7L4 6.2V7l8 5 8-5v-.8L12 11z"/></svg></span>
+          <span style="font-weight:700;font-size:15px">autoskoladule@gmail.com</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRIJATELJI ============ -->
+<section id="prijatelji" style="background:#f6edc4;border-top:1px solid rgba(0,0,0,0.06)">
+  <div style="max-width:1240px;margin:0 auto;padding:64px 24px">
+    <div style="margin-bottom:40px">
+      <div style="color:#e11414;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:14px;margin-bottom:10px">{{ sec.friendsKicker }}</div>
+      <h2 style="font-family:'Oswald',sans-serif;font-weight:700;font-size:clamp(32px,4.4vw,52px);text-transform:uppercase;line-height:1.02;color:#1a1608">{{ sec.friendsTitle }}</h2>
+    </div>
+    <div style="overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)">
+      <div style="display:flex;gap:56px;width:max-content;animation:marquee 30s linear infinite reverse">
+        <div style="flex:0 0 280px;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;height:220px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.05);padding:18px"><img src="images/friend-1.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block" /></div>
+        <div style="flex:0 0 280px;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;height:220px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.05);padding:18px"><img src="images/friend-2.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block" /></div>
+        <div style="flex:0 0 280px;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;height:220px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.05);padding:18px"><img src="images/friend-3.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block" /></div>
+        <div style="flex:0 0 280px;background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:16px;overflow:hidden;height:220px;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.05);padding:18px"><img src="images/friend-4.png" alt="" style="width:100%;height:100%;object-fit:contain;display:block" /></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer style="background:#0c0c0c;border-top:4px solid #e11414">
+  <div style="max-width:1240px;margin:0 auto;padding:36px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="display:block;background:#fff;border-radius:10px;padding:4px 7px;line-height:0"><img src="images/logo.jpg" alt="Dule" style="height:34px;display:block;border-radius:5px" /></span>
+      <span style="color:#8a8a8a;font-size:14px">© 2026 Auto škola Dule — Kruševac & Varvarin</span>
+    </div>
+    <div style="display:flex;gap:20px">
+      <a href="#kategorije" style="color:#c8c8c8;font-size:14px;font-weight:600" style-hover="color:#fff">{{ nav.categories }}</a>
+      <a href="#akcije" style="color:#ffcc00;font-size:14px;font-weight:700" style-hover="color:#fff">{{ nav.promos }}</a>
+      <a href="#prijava" style="color:#c8c8c8;font-size:14px;font-weight:600" style-hover="color:#fff">{{ cta.enroll }}</a>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<template id="__bundler_thumbnail">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+    <rect width="200" height="200" fill="#0c0c0c"/>
+    <rect x="28" y="120" width="144" height="10" rx="5" fill="#e11414"/>
+    <text x="100" y="96" font-family="Arial, sans-serif" font-weight="bold" font-size="46" fill="#ffcc00" text-anchor="middle">DULE</text>
+    <text x="100" y="150" font-family="Arial, sans-serif" font-weight="bold" font-size="16" fill="#ffffff" text-anchor="middle" letter-spacing="2">AUTO ŠKOLA</text>
+  </svg>
+</template></x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1240,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+  state = { lang: 'sr', openFaq: 0, submitted: false, priceOpen: false, bioId: null };
+
+  T = {
+    sr: {
+      nav: { categories:'Kategorije', training:'Obuka', prices:'Cenovnik', promos:'Akcije i popusti', fleet:'Vozila', team:'Tim', contact:'Kontakt' },
+      cta: { enroll:'Prijavi se' },
+      hero: { eyebrow:'Kruševac & Varvarin', title1:'Sedi za volan', title2:'sa poverenjem', sub:'Kategorije A, B, C, BE i CE. Iskusni instruktori, moderna vozila i visok procenat prolaznosti — sve na jednom mestu.', cta1:'Prijavi se odmah', cta2:'Pogledaj cene' },
+      marquee:{ a:'Kategorije A · B · C · BE · CE', b:'15+ godina iskustva', c:'Moderan vozni park', d:'Mogućnost plaćanja na rate' },
+      stats:{ years:'Godina iskustva', students:'Zadovoljnih polaznika', cats:'Kategorije obuke', pass:'Prolaznost na ispitu' },
+      sec:{
+        catsKicker:'Šta obučavamo', catsTitle:'Kategorije obuke',
+        stepsKicker:'Kako izgleda', stepsTitle:'Put do vozačke dozvole',
+        priceKicker:'Cenovnik', priceTitle:'Cene obuke', priceNote:'Cene su okvirne i mogu se platiti na rate. Za tačnu ponudu i popuste kontaktirajte nas.', popular:'Najtraženija',
+        promoKicker:'Aktuelno', promoTitle:'Akcije i popusti', promoNote:'Iskoristi trenutne pogodnosti — prijavi se na vreme i uštedi.',
+        fleetKicker:'Vozni park', fleetTitle:'Naša vozila',
+        galleryKicker:'Galerija', galleryTitle:'Iz naše škole',
+        teamTitle:'Naš tim', teamNote:'Strpljivi, iskusni i posvećeni — naši ljudi vas vode korak po korak do samostalne vožnje. Klikni na fotografiju za biografiju.', teamMore:'Pogledaj biografiju',
+        reviewKicker:'Utisci', reviewTitle:'Šta kažu polaznici',
+        faqKicker:'Pitanja', faqTitle:'Česta pitanja',
+        formKicker:'Prijava', formTitle:'Zakaži prvi čas', formNote:'Ostavi podatke i javljamo ti se u najkraćem roku.',
+        contactKicker:'Kontakt', contactTitle:'Gde se nalazimo',
+        friendsKicker:'Partneri', friendsTitle:'Prijatelji auto škole'
+      },
+      form:{ name:'Ime i prezime', phone:'Telefon', email:'Email', category:'Kategorija', message:'Poruka', submit:'Pošalji prijavu', thanksTitle:'Hvala na prijavi!', thanksMsg:'Javićemo ti se telefonom u najkraćem roku.' },
+      contact:{ ksHours:'Pon–pet 09–17h · Subota 09–14h', vaHours:'Pon–pet 08–15h · Subotom ne radimo', direct:'Direktan kontakt' },
+      categories:[
+        {code:'A', title:'Motocikli', desc:'Obuka za upravljanje motociklima svih kubikaža.'},
+        {code:'B', title:'Automobili', desc:'Najtraženija kategorija — putnička vozila do 3.500 kg.'},
+        {code:'C', title:'Teretna vozila', desc:'Kamioni i teretna vozila preko 3.500 kg.'},
+        {code:'BE', title:'Auto + prikolica', desc:'Vozilo B kategorije sa priključenom prikolicom.'},
+        {code:'CE', title:'Kamion + prikolica', desc:'Teretno vozilo sa prikolicom i tegljači.'}
+      ],
+      steps:[
+        {n:'1', title:'Prijava', desc:'Doneseš dokumenta i biramo termin koji ti odgovara.'},
+        {n:'2', title:'Teorija', desc:'Predavanja iz saobraćajnih propisa i prve pomoći.'},
+        {n:'3', title:'Vožnja', desc:'Poligon i vožnja u gradu sa instruktorom.'},
+        {n:'4', title:'Ispit', desc:'Polaganje teorije i praktičnog dela vožnje.'},
+        {n:'5', title:'Dozvola', desc:'Čestitamo — spreman si za samostalnu vožnju!'}
+      ],
+      prices:[
+        {code:'A', name:'Motocikli', price:'75.000'},
+        {code:'B', name:'Automobili', price:'110.000', popular:true},
+        {code:'C', name:'Teretna vozila', price:'130.000'},
+        {code:'BE', name:'Auto + prikolica', price:'45.000'},
+        {code:'CE', name:'Kamion + prikolica', price:'70.000'}
+      ],
+      promos:[
+        {tag:'Akcija — Septembar', badge:'20%', title:'-20% na B kategoriju', desc:'Tokom septembra ostvari 20% popusta na kompletnu obuku za B kategoriju. Broj mesta je ograničen.'},
+        {tag:'Porodični popust', badge:'30%', title:'-30% za drugog člana porodice', desc:'Kada se prijavi drugi član porodice, ostvaruje 30% popusta na obuku. Popust važi za sve kategorije.'}
+      ],
+      fleet:[
+        {id:'1', name:'VW Golf', desc:'Putnički automobil', cat:'B', ph:'Fotografija vozila'},
+        {id:'2', name:'Renault Clio', desc:'Putnički automobil', cat:'B', ph:'Fotografija vozila'},
+        {id:'3', name:'Kamion', desc:'Teretno vozilo', cat:'C · CE', ph:'Fotografija vozila'},
+        {id:'4', name:'Motocikl', desc:'Za A kategoriju', cat:'A', ph:'Fotografija vozila'}
+      ],
+      team:[
+        {id:'1', name:'Milena Mladenović', role:'Vlasnik i instruktor', ph:'Fotografija', bio:'Osnivač auto škole Dule sa preko 20 godina za volanom. Milena je obučila više hiljada vozača i lično vodi računa o kvalitetu obuke na obe lokacije. Poznat po smirenom pristupu i tome što od svakog polaznika napravi sigurnog vozača.', tags:['20+ god iskustva','B · C · CE','Osnivač']},
+        {id:'2', name:'Veljko Petrović', role:'Instruktor vožnje B/C', ph:'Fotografija', bio:'Veljko vodi obuku za B i C kategoriju već 12 godina. Strpljiv i detaljan, specijalizovan za rad sa polaznicima koji imaju tremu od vožnje. Njegovi kandidati imaju natprosečnu prolaznost na prvom izlasku.', tags:['12 god iskustva','B · C','Trema? Rešeno']},
+        {id:'3', name:'Marijana Simonović', role:'Instruktor A kategorije', ph:'Fotografija', bio:'Strastveni motociklista i instruktor za A kategoriju. Marijana polaznike uči sigurnoj i odgovornoj vožnji motocikla u svim uslovima. Aktivni učesnik moto skupova i zagovornik bezbednosti na dva točka.', tags:['Moto entuzijasta','A kategorija','Bezbednost']},
+        {id:'4', name:'Jelena Marić', role:'Predavač — teorija i prva pomoć', ph:'Fotografija', bio:'Jelena drži predavanja iz saobraćajnih propisa i prve pomoći. Njena predavanja su interaktivna i puna primera iz prakse, tako da teorija nikad nije dosadna. Sertifikovani predavač prve pomoći.', tags:['Teorija','Prva pomoć','Sertifikat']},
+        {id:'5', name:'Dušan Zdravković', role:'Instruktor vožnje B', ph:'Fotografija', bio:'Mlad i energičan instruktor za B kategoriju. Dušan odlično razume mlađe polaznike i prilagođava tempo svakom kandidatu. Uvek dostupan za dodatne časove pred ispit.', tags:['8 god iskustva','B kategorija','Fleksibilan']},
+        {id:'6', name:'Bojan Radosavljević', role:'Instruktor C/CE kategorije', ph:'Fotografija', bio:'Specijalista za teretna vozila i tegljače. Bojan ima bogato iskustvo u profesionalnom transportu i to znanje prenosi budućim profesionalnim vozačima. Ekspert za vožnju sa prikolicom.', tags:['C · CE','Teretni program','Ekspert']},
+        {id:'7', name:'Marko Mladenović', role:'Instruktor BE kategorije', ph:'Fotografija', bio:'Marko obučava polaznike za vožnju vozila sa prikolicom (BE). Precizan i metodičan, poseban akcenat stavlja na manevrisanje i parkiranje kombinacije vozilo-prikolica.', tags:['BE kategorija','Manevrisanje','Precizan']},
+        {id:'8', name:'Vlasta Mitić', role:'Administracija — prijave i termini', ph:'Fotografija', bio:'Vlasta je prvo lice koje ćete sresti u školi. Vodi računa o prijavama, terminima i dokumentaciji, i uvek je tu da odgovori na svako pitanje. Zahvaljujući njoj sve teče bez zastoja.', tags:['Prijave','Termini','Podrška']}
+      ],
+      testimonials:[
+        {initial:'M', name:'Marija P.', cat:'B kategorija', text:'Položila iz prve! Instruktori strpljivi i uvek izlaze u susret oko termina.'},
+        {initial:'N', name:'Nikola J.', cat:'B kategorija', text:'Odlična atmosfera i moderni auti. Preporučujem svima u Kruševcu.'},
+        {initial:'S', name:'Stefan M.', cat:'C kategorija', text:'Profesionalni pristup i fer cena. Sve prošlo brzo i bez stresa.'},
+        {initial:'J', name:'Jelena R.', cat:'B kategorija', text:'Fleksibilni termini i ljubazno osoblje. Vožnja mi je brzo ušla u naviku.'},
+        {initial:'M', name:'Miloš T.', cat:'CE kategorija', text:'Za CE kategoriju najbolji izbor u okolini. Instruktor stručan i strpljiv.'},
+        {initial:'A', name:'Ana V.', cat:'A kategorija', text:'Prijatno iznenađenje — sve organizovano, motori odlični, položila bez problema.'}
+      ],
+      faqs:[
+        {q:'Koliko traje obuka za B kategoriju?', a:'U proseku 1,5 do 3 meseca, u zavisnosti od tvog tempa i dostupnosti termina.'},
+        {q:'Da li mogu da platim na rate?', a:'Da, obuka se može platiti u više rata. Detalje dogovaramo prilikom prijave.'},
+        {q:'Koje dokumente treba da donesem?', a:'Ličnu kartu i lekarsko uverenje. Oko svega ostalog te vodimo mi.'},
+        {q:'Sa koliko godina mogu da upišem B kategoriju?', a:'Teorijsku obuku možeš početi sa 16, a praktičnu vožnju sa 17 godina.'},
+        {q:'Radite li i u Varvarinu?', a:'Da, imamo dve lokacije — Kruševac i Varvarin, sa istim kontakt telefonom.'}
+      ]
+    },
+    ru: {
+      nav: { categories:'Категории', training:'Обучение', prices:'Цены', promos:'Акции и скидки', fleet:'Автопарк', team:'Команда', contact:'Контакт' },
+      cta: { enroll:'Записаться' },
+      hero: { eyebrow:'Крушевац и Варварин', title1:'Садись за руль', title2:'уверенно', sub:'Категории A, B, C, BE и CE. Опытные инструкторы, современные автомобили и высокий процент сдачи экзамена — всё в одном месте.', cta1:'Записаться сейчас', cta2:'Смотреть цены' },
+      marquee:{ a:'Категории A · B · C · BE · CE', b:'15+ лет опыта', c:'Современный автопарк', d:'Оплата в рассрочку' },
+      stats:{ years:'Лет опыта', students:'Довольных учеников', cats:'Категории обучения', pass:'Сдача экзамена' },
+      sec:{
+        catsKicker:'Чему учим', catsTitle:'Категории обучения',
+        stepsKicker:'Как проходит', stepsTitle:'Путь к правам',
+        priceKicker:'Цены', priceTitle:'Стоимость обучения', priceNote:'Цены ориентировочные, возможна оплата в рассрочку. За точным предложением и скидками свяжитесь с нами.', popular:'Популярная',
+        promoKicker:'Актуально', promoTitle:'Акции и скидки', promoNote:'Воспользуйтесь текущими предложениями — запишитесь вовремя и сэкономьте.',
+        fleetKicker:'Автопарк', fleetTitle:'Наши автомобили',
+        galleryKicker:'Галерея', galleryTitle:'Из нашей автошколы',
+        teamTitle:'Наша команда', teamNote:'Терпеливые, опытные и преданные делу — наши люди ведут вас шаг за шагом к самостоятельному вождению. Нажмите на фото, чтобы прочитать биографию.', teamMore:'Смотреть биографию',
+        reviewKicker:'Отзывы', reviewTitle:'Что говорят ученики',
+        faqKicker:'Вопросы', faqTitle:'Частые вопросы',
+        formKicker:'Запись', formTitle:'Записаться на первый урок', formNote:'Оставьте данные, и мы свяжемся с вами в кратчайшие сроки.',
+        contactKicker:'Контакт', contactTitle:'Где мы находимся',
+        friendsKicker:'Партнёры', friendsTitle:'Друзья автошколы'
+      },
+      form:{ name:'Имя и фамилия', phone:'Телефон', email:'Email', category:'Категория', message:'Сообщение', submit:'Отправить заявку', thanksTitle:'Спасибо за заявку!', thanksMsg:'Мы перезвоним вам в кратчайшие сроки.' },
+      contact:{ ksHours:'Пн–пт 09–17 · Суббота 09–14', vaHours:'Пн–пт 08–15 · Суббота выходной', direct:'Прямой контакт' },
+      categories:[
+        {code:'A', title:'Мотоциклы', desc:'Обучение управлению мотоциклами любого объёма.'},
+        {code:'B', title:'Автомобили', desc:'Самая популярная категория — легковые авто до 3.500 кг.'},
+        {code:'C', title:'Грузовики', desc:'Грузовые автомобили свыше 3.500 кг.'},
+        {code:'BE', title:'Авто + прицеп', desc:'Автомобиль категории B с прицепом.'},
+        {code:'CE', title:'Грузовик + прицеп', desc:'Грузовик с прицепом и тягачи.'}
+      ],
+      steps:[
+        {n:'1', title:'Заявка', desc:'Приносите документы, выбираем удобное время.'},
+        {n:'2', title:'Теория', desc:'Занятия по ПДД и первой помощи.'},
+        {n:'3', title:'Вождение', desc:'Площадка и вождение в городе с инструктором.'},
+        {n:'4', title:'Экзамен', desc:'Сдача теории и практической части.'},
+        {n:'5', title:'Права', desc:'Поздравляем — вы готовы к самостоятельному вождению!'}
+      ],
+      prices:[
+        {code:'A', name:'Мотоциклы', price:'75.000'},
+        {code:'B', name:'Автомобили', price:'110.000', popular:true},
+        {code:'C', name:'Грузовики', price:'130.000'},
+        {code:'BE', name:'Авто + прицеп', price:'45.000'},
+        {code:'CE', name:'Грузовик + прицеп', price:'70.000'}
+      ],
+      promos:[
+        {tag:'Акция — сентябрь', badge:'20%', title:'-20% на категорию B', desc:'В течение сентября получите скидку 20% на полный курс обучения категории B. Количество мест ограничено.'},
+        {tag:'Семейная скидка', badge:'30%', title:'-30% для второго члена семьи', desc:'При записи второго члена семьи он получает скидку 30% на обучение. Скидка действует на все категории.'}
+      ],
+      fleet:[
+        {id:'1', name:'VW Golf', desc:'Легковой автомобиль', cat:'B', ph:'Фото автомобиля'},
+        {id:'2', name:'Renault Clio', desc:'Легковой автомобиль', cat:'B', ph:'Фото автомобиля'},
+        {id:'3', name:'Грузовик', desc:'Грузовое авто', cat:'C · CE', ph:'Фото автомобиля'},
+        {id:'4', name:'Мотоцикл', desc:'Для категории A', cat:'A', ph:'Фото автомобиля'}
+      ],
+      team:[
+        {id:'1', name:'Милена Младенович', role:'Владелец и инструктор', ph:'Фото', bio:'Основатель автошколы Dule с более чем 20-летним стажем за рулём. Милена обучила тысячи водителей и лично следит за качеством обучения на обеих локациях. Известен спокойным подходом и умением сделать уверенного водителя из каждого ученика.', tags:['20+ лет опыта','B · C · CE','Основатель']},
+        {id:'2', name:'Велько Петрович', role:'Инструктор B/C', ph:'Фото', bio:'Велько ведёт обучение категорий B и C уже 12 лет. Терпеливый и внимательный, специализируется на работе с учениками, которые боятся вождения. Его кандидаты сдают с первого раза выше среднего.', tags:['12 лет опыта','B · C','Побеждаем страх']},
+        {id:'3', name:'Марияна Симонович', role:'Инструктор категории A', ph:'Фото', bio:'Страстный мотоциклист и инструктор категории A. Марияна учит безопасному и ответственному управлению мотоциклом в любых условиях. Активный участник мотослётов и сторонник безопасности на двух колёсах.', tags:['Мото-энтузиаст','Категория A','Безопасность']},
+        {id:'4', name:'Елена Марич', role:'Преподаватель — теория и первая помощь', ph:'Фото', bio:'Елена ведёт занятия по ПДД и первой помощи. Её уроки интерактивны и полны примеров из практики, поэтому теория никогда не бывает скучной. Сертифицированный преподаватель первой помощи.', tags:['Теория','Первая помощь','Сертификат']},
+        {id:'5', name:'Душан Здравкович', role:'Инструктор категории B', ph:'Фото', bio:'Молодой и энергичный инструктор категории B. Душан прекрасно понимает молодых учеников и подстраивает темп под каждого. Всегда доступен для дополнительных занятий перед экзаменом.', tags:['8 лет опыта','Категория B','Гибкий']},
+        {id:'6', name:'Боян Радосавлевич', role:'Инструктор C/CE', ph:'Фото', bio:'Специалист по грузовикам и тягачам. У Бояна богатый опыт в профессиональных перевозках, и он передаёт эти знания будущим профессиональным водителям. Эксперт по вождению с прицепом.', tags:['C · CE','Грузовая программа','Эксперт']},
+        {id:'7', name:'Марко Младенович', role:'Инструктор категории BE', ph:'Фото', bio:'Марко обучает вождению автомобиля с прицепом (BE). Точный и методичный, особое внимание уделяет маневрированию и парковке связки автомобиль-прицеп.', tags:['Категория BE','Маневрирование','Точность']},
+        {id:'8', name:'Власта Митич', role:'Администрация — заявки и расписание', ph:'Фото', bio:'Власта — первый человек, которого вы встретите в школе. Занимается заявками, расписанием и документами и всегда готова ответить на любой вопрос. Благодаря ей всё идёт без задержек.', tags:['Заявки','Расписание','Поддержка']}
+      ],
+      testimonials:[
+        {initial:'М', name:'Мария П.', cat:'Категория B', text:'Сдала с первого раза! Инструкторы терпеливые и всегда идут навстречу по времени.'},
+        {initial:'Н', name:'Никола Й.', cat:'Категория B', text:'Отличная атмосфера и современные авто. Рекомендую всем в Крушеваце.'},
+        {initial:'С', name:'Стефан М.', cat:'Категория C', text:'Профессиональный подход и честная цена. Всё прошло быстро и без стресса.'},
+        {initial:'Е', name:'Елена Р.', cat:'Категория B', text:'Гибкое расписание и приветливый персонал. Вождение быстро вошло в привычку.'},
+        {initial:'М', name:'Милош Т.', cat:'Категория CE', text:'Для категории CE лучший выбор в округе. Инструктор грамотный и терпеливый.'},
+        {initial:'А', name:'Анна В.', cat:'Категория A', text:'Приятно удивлена — всё организовано, мотоциклы отличные, сдала без проблем.'}
+      ],
+      faqs:[
+        {q:'Сколько длится обучение на категорию B?', a:'В среднем от 1,5 до 3 месяцев, в зависимости от вашего темпа и наличия свободного времени.'},
+        {q:'Можно ли оплатить в рассрочку?', a:'Да, обучение можно оплатить в несколько платежей. Детали обсуждаем при записи.'},
+        {q:'Какие документы нужно принести?', a:'Удостоверение личности и медицинскую справку. Обо всём остальном позаботимся мы.'},
+        {q:'С какого возраста можно на категорию B?', a:'Теорию можно начать с 16 лет, а практическое вождение — с 17 лет.'},
+        {q:'Работаете ли вы в Варварине?', a:'Да, у нас две локации — Крушевац и Варварин, с одним контактным телефоном.'}
+      ]
+    },
+    en: {
+      nav: { categories:'Categories', training:'Training', prices:'Prices', promos:'Offers & discounts', fleet:'Fleet', team:'Team', contact:'Contact' },
+      cta: { enroll:'Enroll now' },
+      hero: { eyebrow:'Kruševac & Varvarin', title1:'Get behind the wheel', title2:'with confidence', sub:'Categories A, B, C, BE and CE. Experienced instructors, modern vehicles and a high exam pass rate — all in one place.', cta1:'Enroll now', cta2:'See prices' },
+      marquee:{ a:'Categories A · B · C · BE · CE', b:'15+ years of experience', c:'Modern vehicle fleet', d:'Installment payment available' },
+      stats:{ years:'Years of experience', students:'Happy students', cats:'Training categories', pass:'Exam pass rate' },
+      sec:{
+        catsKicker:'What we teach', catsTitle:'Training categories',
+        stepsKicker:'How it works', stepsTitle:'Your path to a licence',
+        priceKicker:'Prices', priceTitle:'Training prices', priceNote:'Prices are indicative and can be paid in installments. Contact us for an exact quote and discounts.', popular:'Most popular',
+        promoKicker:'Current', promoTitle:'Offers & discounts', promoNote:'Take advantage of our current offers — enroll in time and save.',
+        fleetKicker:'Our fleet', fleetTitle:'Our vehicles',
+        galleryKicker:'Gallery', galleryTitle:'From our school',
+        teamTitle:'Our team', teamNote:'Patient, experienced and dedicated — our people guide you step by step toward driving on your own. Click a photo to read their bio.', teamMore:'View bio',
+        reviewKicker:'Reviews', reviewTitle:'What our students say',
+        faqKicker:'Questions', faqTitle:'Frequently asked questions',
+        formKicker:'Enroll', formTitle:'Book your first lesson', formNote:'Leave your details and we\u2019ll get back to you as soon as possible.',
+        contactKicker:'Contact', contactTitle:'Where to find us',
+        friendsKicker:'Partners', friendsTitle:'Friends of the school'
+      },
+      form:{ name:'Full name', phone:'Phone', email:'Email', category:'Category', message:'Message', submit:'Send request', thanksTitle:'Thank you!', thanksMsg:'We\u2019ll call you back as soon as possible.' },
+      contact:{ ksHours:'Mon–Fri 09–17 · Sat 09–14', vaHours:'Mon–Fri 08–15 · Closed on Saturdays', direct:'Direct contact' },
+      categories:[
+        {code:'A', title:'Motorcycles', desc:'Training to ride motorcycles of all engine sizes.'},
+        {code:'B', title:'Cars', desc:'The most popular category — passenger vehicles up to 3,500 kg.'},
+        {code:'C', title:'Trucks', desc:'Trucks and cargo vehicles over 3,500 kg.'},
+        {code:'BE', title:'Car + trailer', desc:'A category B vehicle with a trailer attached.'},
+        {code:'CE', title:'Truck + trailer', desc:'Cargo vehicle with trailer and articulated trucks.'}
+      ],
+      steps:[
+        {n:'1', title:'Sign up', desc:'Bring your documents and we pick a time that suits you.'},
+        {n:'2', title:'Theory', desc:'Lessons on traffic rules and first aid.'},
+        {n:'3', title:'Driving', desc:'Practice ground and city driving with an instructor.'},
+        {n:'4', title:'Exam', desc:'Take the theory and practical driving tests.'},
+        {n:'5', title:'Licence', desc:'Congratulations — you\u2019re ready to drive on your own!'}
+      ],
+      prices:[
+        {code:'A', name:'Motorcycles', price:'75,000'},
+        {code:'B', name:'Cars', price:'110,000', popular:true},
+        {code:'C', name:'Trucks', price:'130,000'},
+        {code:'BE', name:'Car + trailer', price:'45,000'},
+        {code:'CE', name:'Truck + trailer', price:'70,000'}
+      ],
+      promos:[
+        {tag:'Offer — September', badge:'20%', title:'-20% on category B', desc:'Throughout September get 20% off the full category B training course. Limited number of places.'},
+        {tag:'Family discount', badge:'30%', title:'-30% for a second family member', desc:'When a second family member enrolls, they get 30% off the training. Valid for all categories.'}
+      ],
+      fleet:[
+        {id:'1', name:'VW Golf', desc:'Passenger car', cat:'B', ph:'Vehicle photo'},
+        {id:'2', name:'Renault Clio', desc:'Passenger car', cat:'B', ph:'Vehicle photo'},
+        {id:'3', name:'Truck', desc:'Cargo vehicle', cat:'C · CE', ph:'Vehicle photo'},
+        {id:'4', name:'Motorcycle', desc:'For category A', cat:'A', ph:'Vehicle photo'}
+      ],
+      team:[
+        {id:'1', name:'Milena Mladenović', role:'Owner & instructor', ph:'Photo', bio:'Founder of Dule driving school with over 20 years behind the wheel. Milena has trained thousands of drivers and personally oversees training quality at both locations. Known for his calm approach and for turning every student into a confident driver.', tags:['20+ yrs experience','B · C · CE','Founder']},
+        {id:'2', name:'Veljko Petrović', role:'B/C driving instructor', ph:'Photo', bio:'Veljko has led B and C category training for 12 years. Patient and thorough, he specializes in students who are nervous about driving. His candidates have an above-average first-attempt pass rate.', tags:['12 yrs experience','B · C','Beats nerves']},
+        {id:'3', name:'Marijana Simonović', role:'Category A instructor', ph:'Photo', bio:'A passionate motorcyclist and category A instructor. Marijana teaches safe, responsible riding in all conditions. An active participant in motorcycle rallies and an advocate for two-wheel safety.', tags:['Moto enthusiast','Category A','Safety']},
+        {id:'4', name:'Jelena Marić', role:'Lecturer — theory & first aid', ph:'Photo', bio:'Jelena teaches traffic regulations and first aid. Her lessons are interactive and full of real-world examples, so theory is never boring. A certified first-aid instructor.', tags:['Theory','First aid','Certified']},
+        {id:'5', name:'Dušan Zdravković', role:'Category B instructor', ph:'Photo', bio:'A young, energetic category B instructor. Dušan understands younger students well and adapts the pace to each candidate. Always available for extra lessons before the exam.', tags:['8 yrs experience','Category B','Flexible']},
+        {id:'6', name:'Bojan Radosavljević', role:'C/CE instructor', ph:'Photo', bio:'A specialist in cargo vehicles and articulated trucks. Bojan has rich experience in professional transport and passes that knowledge on to future professional drivers. An expert in driving with a trailer.', tags:['C · CE','Cargo program','Expert']},
+        {id:'7', name:'Marko Mladenović', role:'Category BE instructor', ph:'Photo', bio:'Marko trains students to drive vehicles with a trailer (BE). Precise and methodical, he places special emphasis on maneuvering and parking a vehicle-trailer combination.', tags:['Category BE','Maneuvering','Precise']},
+        {id:'8', name:'Vlasta Mitić', role:'Front desk — enrollment & scheduling', ph:'Photo', bio:'Vlasta is the first person you\u2019ll meet at the school. She handles enrollment, scheduling and paperwork, and is always there to answer any question. Thanks to her, everything runs without a hitch.', tags:['Enrollment','Scheduling','Support']}
+      ],
+      testimonials:[
+        {initial:'M', name:'Marija P.', cat:'Category B', text:'Passed on the first try! The instructors are patient and always flexible with scheduling.'},
+        {initial:'N', name:'Nikola J.', cat:'Category B', text:'Great atmosphere and modern cars. I recommend them to everyone in Kruševac.'},
+        {initial:'S', name:'Stefan M.', cat:'Category C', text:'Professional approach and a fair price. Everything went fast and stress-free.'},
+        {initial:'J', name:'Jelena R.', cat:'Category B', text:'Flexible scheduling and friendly staff. Driving quickly became second nature.'},
+        {initial:'M', name:'Miloš T.', cat:'Category CE', text:'The best choice for category CE in the area. The instructor was skilled and patient.'},
+        {initial:'A', name:'Ana V.', cat:'Category A', text:'A pleasant surprise — everything organized, great bikes, passed with no trouble.'}
+      ],
+      faqs:[
+        {q:'How long does category B training take?', a:'On average 1.5 to 3 months, depending on your pace and available slots.'},
+        {q:'Can I pay in installments?', a:'Yes, the training can be paid in several installments. We agree on the details at enrollment.'},
+        {q:'Which documents do I need to bring?', a:'An ID card and a medical certificate. We\u2019ll guide you through everything else.'},
+        {q:'From what age can I start category B?', a:'You can start theory at 16 and practical driving at 17.'},
+        {q:'Do you also work in Varvarin?', a:'Yes, we have two locations — Kruševac and Varvarin, with the same contact phone.'}
+      ]
+    }
+  };
+
+  renderVals() {
+    const lang = this.state.lang;
+    const t = this.T[lang];
+    const activeBtn = 'background:#e11414;color:#fff;border:none;font-family:Barlow,sans-serif;font-weight:700;font-size:13px;padding:8px 11px;cursor:pointer';
+    const idleBtn = 'background:transparent;color:#9a9a9a;border:none;font-family:Barlow,sans-serif;font-weight:700;font-size:13px;padding:8px 11px;cursor:pointer';
+
+    const prices = t.prices.map(p => ({
+      ...p,
+      bg: p.popular ? '#0c0c0c' : '#fff',
+      border: p.popular ? '#e11414' : 'rgba(0,0,0,0.08)',
+      codeColor: p.popular ? '#ff4444' : '#e11414',
+      nameColor: p.popular ? '#cfcfcf' : '#6b6552',
+      priceColor: p.popular ? '#fff' : '#1a1608',
+      rsdColor: p.popular ? '#9a9a9a' : '#6b6552',
+      btnBg: p.popular ? '#e11414' : '#1a1608',
+      btnColor: '#fff'
+    }));
+
+    const faqs = t.faqs.map((f, i) => ({
+      ...f,
+      open: this.state.openFaq === i,
+      rot: this.state.openFaq === i ? 'rotate(45deg)' : 'rotate(0deg)',
+      toggle: () => this.setState(s => ({ openFaq: s.openFaq === i ? -1 : i }))
+    }));
+
+    const IMG = {
+      'team-1':'images/team-1.png','team-2':'images/team-2.png','team-3':'images/team-3.png','team-4':'images/team-4.png',
+      'team-5':'images/team-5.png','team-6':'images/team-6.png','team-7':'images/team-7.png','team-8':'images/team-8.png',
+      'fleet-1':'images/fleet-1.png','fleet-2':'images/fleet-2.png','fleet-3':'images/fleet-3.png','fleet-4':'images/fleet-4.png'
+    };
+    const team = t.team.map(m => ({
+      ...m,
+      img: IMG['team-' + m.id],
+      open: () => this.setState({ bioId: m.id })
+    }));
+    const fleet = t.fleet.map(v => ({ ...v, img: IMG['fleet-' + v.id] }));
+    const _ab = t.team.find(m => m.id === this.state.bioId) || {};
+    const activeBio = _ab.id ? { ..._ab, img: IMG['team-' + _ab.id] } : _ab;
+
+    return {
+      nav: t.nav, cta: t.cta, hero: t.hero, marquee: t.marquee, stats: t.stats,
+      sec: t.sec, form: t.form, contact: t.contact,
+      categories: t.categories, steps: t.steps, prices, promos: t.promos,
+      fleet, team, testimonials: t.testimonials, faqs,
+      bioOpen: this.state.bioId !== null,
+      activeBio,
+      closeBio: () => this.setState({ bioId: null }),
+      stop: (e) => e.stopPropagation(),
+      setSr: () => this.setState({ lang: 'sr' }),
+      setRu: () => this.setState({ lang: 'ru' }),
+      setEn: () => this.setState({ lang: 'en' }),
+      srBtnStyle: lang === 'sr' ? activeBtn : idleBtn,
+      ruBtnStyle: lang === 'ru' ? activeBtn : idleBtn,
+      enBtnStyle: lang === 'en' ? activeBtn : idleBtn,
+      priceOpen: this.state.priceOpen,
+      openPrice: () => this.setState({ priceOpen: true }),
+      closePrice: () => this.setState({ priceOpen: false }),
+      submitted: this.state.submitted,
+      notSubmitted: !this.state.submitted,
+      scrollPrev: () => { const el = document.getElementById('utisci-track'); if (el) el.scrollBy({ left: -340, behavior: 'smooth' }); },
+      scrollNext: () => { const el = document.getElementById('utisci-track'); if (el) el.scrollBy({ left: 340, behavior: 'smooth' }); },
+      onSubmit: (e) => { e.preventDefault(); this.setState({ submitted: true }); }
+    };
+  }
+}
+</script>
+</body>
+</html>
